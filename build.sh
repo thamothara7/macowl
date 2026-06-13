@@ -32,7 +32,12 @@ mkdir -p "$APP_DIR/Contents/MacOS"
 mkdir -p "$APP_DIR/Contents/Resources"
 
 echo "==> Compiling main.swift"
+# Pin the deployment target so the app runs on macOS 12+. SMAppService
+# (Login Items) is 13.0+ and is gated behind an availability check in the
+# source. Must match LSMinimumSystemVersion in Info.plist below.
+ARCH="$(uname -m)"
 swiftc -O \
+    -target "${ARCH}-apple-macos12.0" \
     -o "$APP_DIR/Contents/MacOS/$APP_NAME" \
     "$SRC_DIR/main.swift"
 
@@ -56,7 +61,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key>         <string>APPL</string>
     <key>CFBundleVersion</key>             <string>$VERSION</string>
     <key>CFBundleShortVersionString</key>  <string>$VERSION</string>
-    <key>LSMinimumSystemVersion</key>      <string>13.0</string>
+    <key>LSMinimumSystemVersion</key>      <string>12.0</string>
     <key>LSUIElement</key>                 <true/>
 </dict>
 </plist>
